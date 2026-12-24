@@ -1,0 +1,3 @@
+// Öffnet das Spiel und zeigt nur Fehler: node proben/fehler.cjs
+const { chromium } = require('./playwright.cjs'), path = require('path');
+(async () => { const br = await chromium.launch({ channel: 'chrome', args: ['--mute-audio'] }), s = await br.newPage({ viewport: { width: 1280, height: 800 } }); s.on('pageerror', e => console.log(e.message, e.stack)); s.on('console', m => console.log(m.text())); await s.goto(require('url').pathToFileURL(path.join(__dirname, '../Maehnen-Galopp.html')).href + '#spiel'); await s.waitForTimeout(3000); console.log(await s.evaluate(() => { try { return [typeof ansicht, String(ansicht), LAND.nr, !!LAND.px, INTRO.phase, document.visibilityState, letzte]; } catch (e) { return e.stack; } })); await br.close(); })();

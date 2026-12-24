@@ -1,0 +1,10 @@
+// Wie oft gewinnt ein Mensch gegen drei Computerpferde? node proben/gegner.cjs [rennen je zelle] [patzer:tempo ...]. Fair wären 25 %
+const { TAKT, neuesRennen, druecke, schritt } = require('../quelle/rennen.js'), { STRECKEN, baueStrecke } = require('../quelle/strecke.js'), { PFERDE } = require('../quelle/pferde.js'), { computer } = require('../quelle/computer.js'), B = require('./spieler.cjs');
+const N = +(process.argv[2] || 80), P = process.argv.slice(3).map(q => q.split(':').map(Number)); if (!P.length) P.push(...require('../quelle/computer.js').STAERKEN.map(q => [q.patzer, q.tempo]));
+const TYP = { 'Kind': z => B.kind(z), 'nur Mähne': z => B.nurMaehne(z, 0.15), 'Pfeile': z => B.pfeile(z, 0.15) };
+const S = STRECKEN.map(baueStrecke);
+for (const [patzer, tempo = 1] of P) { const zeile = []; let bot = 0, bots = 0, torkel = 0;
+  for (const [n, T] of Object.entries(TYP)) { const je = S.map(() => 0); let platz = 0; S.forEach((st, k) => { for (let i = 0; i < N; i++) { const z = B.zufall(i * 97 + k * 7919 + 5), rest = PFERDE.map((_, q) => q).sort(() => z() - 0.5).slice(0, 4), r = neuesRennen(st, rest.map((q, a) => ({ ...PFERDE[q], moehren: a ? [Math.floor(z() * 3), Math.floor(z() * 3)] : undefined })), STRECKEN[k].runden), mensch = 0, wer = r.pferde.map((_, a) => a === mensch ? T(z) : ((c) => (r, p) => c(r, p, TAKT))(computer(0.35 + z() * 0.5, z, patzer))), an = []; r.pferde.slice(1).forEach(p => { p.e.tempo *= tempo; }); r.los = true;
+      while (r.fertig < 4 && r.zeit < 150) { r.pferde.forEach((p, a) => { const w = wer[a](r, p); if (w !== an[a]) { an[a] = w; druecke(r, a, w); } }); schritt(r); }
+      if (r.pferde[0].platz === 1) je[k]++; platz += r.pferde[0].platz; r.pferde.slice(1).forEach(p => { bot += p.ziel || 150; bots++; torkel += p.statistik.torkel; }); } }); zeile.push(n + ' ' + (je.reduce((a, b) => a + b) / N / S.length * 100).toFixed(0) + ' % (' + je.map(q => (q / N * 100).toFixed(0)).join('/') + ') Platz ' + (platz / N / S.length).toFixed(1)); }
+  console.log('patzer', patzer, 'tempo', tempo, '·', zeile.join(' · '), '· Computer', (bot / bots).toFixed(1), 's, Torkeln', (torkel / bots).toFixed(1)); }

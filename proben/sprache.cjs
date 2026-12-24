@@ -1,0 +1,24 @@
+// Spielt einen Pokal je Sprache und liest jeden gezeichneten Text mit: node proben/sprache.cjs [breite] [hoehe] [dpr]. Meldet deutsche Reste im Englischen und legt Bilder ab
+const { chromium } = require('./playwright.cjs'), path = require('path'), [B, H, D] = [1280, 800, 2].map((v, i) => +(process.argv[i + 2] ?? v));
+(async () => {
+  const br = await chromium.launch({ channel: 'chrome', args: ['--mute-audio'] }), cx = await br.newContext({ viewport: { width: B, height: H }, deviceScaleFactor: D }), s = await cx.newPage(), fehler = []; let gut = 0; s.on('pageerror', e => fehler.push(e.stack));
+  const pruefe = (n, ok, was = '') => { ok ? gut++ : fehler.push(n + ' ' + JSON.stringify(was)); console.log(ok ? '  ok  ' : 'FEHLER', n, ok ? '' : JSON.stringify(was)); }, url = require('url').pathToFileURL(path.join(__dirname, '../Maehnen-Galopp.html')).href;
+  const auf = async (h) => { await s.goto('about:blank'); await s.goto(url + h); await s.waitForFunction(() => typeof ansicht !== 'undefined' && ansicht && BILD.px); }, foto = (n) => s.screenshot({ path: path.join(__dirname, `../pruefbilder/sprache-${B}x${H}-${n}.png`) });
+  const umschalten = async () => { const p = await s.evaluate(() => { const k = KNOEPFE.find(k => k.id === 'sprache'); return [k.x() * ansicht.s, k.y() * ansicht.s]; }); await s.mouse.click(...p); await s.waitForTimeout(80); };
+  const lauf = async (kurz) => { // alle Texte eines ganzen Pokals, dazu alle Pferde, Zurufe und Sonderfälle
+    await s.evaluate(() => { window.gelesen = new Set(); if (!window.altText) { window.altText = text; text = (w, ...r) => { gelesen.add(String(w)); return altText(w, ...r); }; } });
+    await s.evaluate(() => { zeichnen(); Z.sitze.forEach(q => { druck(q); lass(q); }); for (let k = 0; k <= STRECKEN.length; k++) { Z.wahl = k; setzeStrecke(naechsteStrecke()); zeichnen(); } Z.wahl = 0; setzeStrecke(0); const M = Z.sitze[0].pferd; for (let i = 0; i < 8; i++) { Z.sitze[0].pferd = i; for (const t of [0, 1.8, 3.6]) { Z.t += t; zeichnen(); } } Z.sitze[0].pferd = M; aufstellen(); Z.sitze[0].bereit = true; zeichnen(); Z.sitze[0].bereit = false; Z.frage = 1; zeichnen(); Z.frage = 0; }); if (kurz) await foto(kurz + '-start');
+    await s.evaluate(() => { neuerPokal(); zeichnen(); }); await s.waitForTimeout(150); if (kurz) await foto(kurz + '-tipp');
+    await s.evaluate(() => { losGehts(); zeichnen(); }); if (kurz) await foto(kurz + '-vorstart');
+    await s.evaluate(() => { Z.start = 0.05; while (!Z.rennen.los) fortschreiten(TAKT); zeichnen(); for (const w of ['HALTEN!', 'LOSLASSEN!', 'SUPER!', 'LÄNGER!', 'ZU LANG!', 'ZU FRÜH!', 'ZU SPÄT!']) { Z.sitze.forEach(q => wort(q, w, 1)); zeichnen(); } Z.letzte = Z.t; Z.sitze.forEach(q => wort(q, 'LOSLASSEN!', 1)); zeichnen(); }); if (kurz) await s.evaluate(() => stift.putImageData(puffer, 0, 0)), await foto(kurz + '-rennen');
+    await s.evaluate(() => { Z.rennen.pferde.forEach((p, i) => { p.platz = i + 1; p.ziel = 40 + i; }); zurEhrung(); Z.t += 2; zeichnen(); }); if (kurz) await foto(kurz + '-ehrung');
+    await s.evaluate(() => { while (Z.modus !== 'pokal') { Z.sitze.forEach(q => { q.bereit = false; }); if (Z.nr >= RENNEN_JE_POKAL()) { zumPokal(); break; } zumTipp(); losGehts(); Z.rennen.pferde.forEach((p, i) => { p.platz = i + 1; p.ziel = 40 + i; }); zurEhrung(); } zeichnen(); }); if (kurz) await foto(kurz + '-pokal');
+    await s.evaluate(() => { const m = Z.rang.map(e => e.muenzen); Z.rang.forEach(e => { e.muenzen = 5; }); zeichnen(); Z.rang.forEach((e, i) => { e.muenzen = m[i]; }); zuPlaetzen(); zeichnen(); }); return s.evaluate(() => [...gelesen]);
+  };
+  await auf('#spiel'); pruefe('Start auf Deutsch', await s.evaluate(() => !SPRACHE.en && document.documentElement.lang === 'de')); const de = await lauf(); await auf('#spiel');
+  await umschalten(); pruefe('Tippen schaltet auf Englisch', await s.evaluate(() => SPRACHE.en && document.title === 'Mane Gallop' && document.documentElement.lang === 'en')); const en = await lauf('en');
+  const egal = new Set(['DE', 'EN', 'SUPER!', 'A', 'L', 'G', 'P', 'O', 'E', 'N', 'M', 'Ä', 'H']), rest = en.filter(w => /[ÄÖÜäöü]/.test(w) || (de.includes(w) && /[A-Za-z]{2}/.test(w) && !egal.has(w))); pruefe('kein deutscher Rest, ' + en.length + ' Texte gelesen', !rest.length, rest); console.log(en.filter(w => w.length > 1).join(' | '));
+  await auf('#spiel'); pruefe('Wahl bleibt nach dem Neuladen', await s.evaluate(() => SPRACHE.en)); await auf(''); await s.waitForTimeout(500); await foto('en-intro'); pruefe('Hinweis fürs Drehen ist englisch', await s.evaluate(() => document.getElementById('drehen').textContent.startsWith('Please')));
+  await auf('#spiel'); await umschalten(); pruefe('zurück auf Deutsch', await s.evaluate(() => !SPRACHE.en && localStorage.getItem('maehnen-galopp-sprache') === 'de'));
+  console.log(gut, 'gut,', fehler.length, 'Fehler', fehler); await br.close();
+})().catch(e => { console.error(e); process.exit(1); });

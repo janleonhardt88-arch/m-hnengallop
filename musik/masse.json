@@ -1,0 +1,485 @@
+{
+ "ruhe": {
+  "titel": "Stall am Morgen",
+  "bpm": 100,
+  "dauer": 38.4,
+  "start": 0.15,
+  "kb": 534,
+  "lufs": -18.0,
+  "spitze": -5.21,
+  "teile": {
+   "a": -19.1,
+   "b": -17.1
+  },
+  "naht": {
+   "sprung": 0.0106,
+   "klick_zu_umgebung": 0.48,
+   "pegel_vor_nach": [
+    -24.8,
+    -25.5
+   ]
+  },
+  "balance": {
+   "gitarre": -3.5,
+   "klarinette": -3.6,
+   "floete": -6.3,
+   "bass": -7.7,
+   "celli": -10.2,
+   "streicher": -13.8,
+   "harfe": -14.1,
+   "huf": -18.1,
+   "shaker": -19.9
+  },
+  "eq": [
+   1.0,
+   2.3,
+   2.4,
+   -0.7,
+   -2.5,
+   -3.2,
+   -0.3,
+   1.9,
+   2.4,
+   3.0
+  ],
+  "limiter": 0.0,
+  "mischzeit": 5
+ },
+ "fest": {
+  "titel": "Goldene Möhre",
+  "bpm": 126,
+  "dauer": 30.47619,
+  "start": 0.15,
+  "kb": 426,
+  "lufs": -16.0,
+  "spitze": -2.96,
+  "teile": {
+   "a": -14.6,
+   "b": -17.9
+  },
+  "naht": {
+   "sprung": 0.0038,
+   "klick_zu_umgebung": 0.56,
+   "pegel_vor_nach": [
+    -23.8,
+    -23.4
+   ]
+  },
+  "balance": {
+   "trompete": -5.4,
+   "horn": -7.7,
+   "posaune": -10.7,
+   "tuba": -8.6,
+   "bass": -11.0,
+   "geige": -8.2,
+   "floete": -10.1,
+   "glocken": -16.3,
+   "pauke": -13.4,
+   "kick": -10.7,
+   "snare": -12.0,
+   "becken": -13.8,
+   "tamb": -20.2
+  },
+  "eq": [
+   1.0,
+   3.2,
+   3.4,
+   -0.6,
+   -1.5,
+   -2.7,
+   -2.0,
+   0.2,
+   1.9,
+   3.0
+  ],
+  "limiter": 0.0,
+  "mischzeit": 3
+ },
+ "wiese": {
+  "titel": "Wiesengalopp",
+  "bpm": 152,
+  "dauer": 50.52631,
+  "start": 0.15,
+  "kb": 700,
+  "lufs": -16.0,
+  "spitze": -1.83,
+  "teile": {
+   "a1": -18.2,
+   "a2": -15.9,
+   "b": -16.2,
+   "c": -14.6
+  },
+  "naht": {
+   "sprung": 0.0088,
+   "klick_zu_umgebung": 0.91,
+   "pegel_vor_nach": [
+    -15.6,
+    -16.7
+   ]
+  },
+  "balance": {
+   "gitarre": -9.5,
+   "bass": -7.1,
+   "celli": -11.9,
+   "geige": -4.7,
+   "geige2": -9.4,
+   "floete": -9.8,
+   "pikkolo": -15.6,
+   "klarinette": -12.2,
+   "horn": -12.1,
+   "galopp": -13.4,
+   "kick": -8.8,
+   "snare": -10.4,
+   "shaker": -18.2,
+   "tamb": -17.8,
+   "becken": -14.4,
+   "huf": -16.0
+  },
+  "eq": [
+   1.0,
+   1.4,
+   1.8,
+   0.9,
+   -1.1,
+   -1.1,
+   -1.7,
+   -0.2,
+   0.8,
+   3.0
+  ],
+  "limiter": 0.0,
+  "mischzeit": 7
+ },
+ "herbst": {
+  "titel": "Herbstjagd",
+  "bpm": 138,
+  "dauer": 55.65217,
+  "start": 0.15,
+  "kb": 770,
+  "lufs": -16.0,
+  "spitze": -1.76,
+  "teile": {
+   "a1": -17.6,
+   "b": -15.7,
+   "a2": -15.5,
+   "c": -15.4
+  },
+  "naht": {
+   "sprung": 0.008,
+   "klick_zu_umgebung": 0.14,
+   "pegel_vor_nach": [
+    -22.9,
+    -18.4
+   ]
+  },
+  "balance": {
+   "gitarre": -11.4,
+   "bass": -7.3,
+   "fagott": -10.3,
+   "horn": -6.4,
+   "klarinette": -7.5,
+   "oboe": -9.8,
+   "floete": -10.5,
+   "streicher": -12.2,
+   "celli": -11.2,
+   "kick": -9.0,
+   "snare": -12.1,
+   "tamb": -18.2,
+   "huf": -14.0,
+   "tom": -15.3,
+   "becken": -15.5
+  },
+  "eq": [
+   1.0,
+   1.3,
+   2.8,
+   -0.4,
+   -2.6,
+   -2.1,
+   -1.0,
+   2.0,
+   1.1,
+   3.0
+  ],
+  "limiter": -0.9,
+  "mischzeit": 8
+ },
+ "acht": {
+  "titel": "Zirkus-Acht",
+  "bpm": 160,
+  "dauer": 48.0,
+  "start": 0.15,
+  "kb": 665,
+  "lufs": -16.0,
+  "spitze": -2.95,
+  "teile": {
+   "a1": -16.2,
+   "c": -17.3,
+   "b": -16.1,
+   "a2": -14.9
+  },
+  "naht": {
+   "sprung": 0.0198,
+   "klick_zu_umgebung": 0.43,
+   "pegel_vor_nach": [
+    -18.4,
+    -19.4
+   ]
+  },
+  "balance": {
+   "tuba": -6.2,
+   "bass": -9.4,
+   "posaune": -10.6,
+   "horn": -8.7,
+   "trompete": -5.5,
+   "klarinette": -8.8,
+   "pikkolo": -11.8,
+   "floete": -9.5,
+   "xylofon": -8.6,
+   "streicher": -14.3,
+   "kick": -9.2,
+   "snare": -9.5,
+   "becken": -13.1,
+   "hut": -18.5,
+   "huf": -11.7,
+   "glocke": -18.8,
+   "tamb": -19.0
+  },
+  "eq": [
+   1.0,
+   1.6,
+   3.3,
+   -0.7,
+   -1.3,
+   -2.2,
+   -0.4,
+   -0.3,
+   -0.4,
+   1.1
+  ],
+  "limiter": -0.2,
+  "mischzeit": 7
+ },
+ "schnee": {
+  "titel": "Schlittengalopp",
+  "bpm": 146,
+  "dauer": 52.60275,
+  "start": 0.15,
+  "kb": 728,
+  "lufs": -16.0,
+  "spitze": -1.59,
+  "teile": {
+   "a1": -18.3,
+   "a2": -16.2,
+   "b": -15.6,
+   "c": -14.8
+  },
+  "naht": {
+   "sprung": 0.0357,
+   "klick_zu_umgebung": 0.72,
+   "pegel_vor_nach": [
+    -17.1,
+    -17.5
+   ]
+  },
+  "balance": {
+   "glocken": -9.3,
+   "celesta": -9.8,
+   "floete": -6.5,
+   "klarinette": -10.2,
+   "geige": -8.0,
+   "bratsche": -10.4,
+   "bass": -7.4,
+   "celli": -11.0,
+   "horn": -9.8,
+   "gitarre": -13.2,
+   "fagott": -13.7,
+   "schellen": -13.7,
+   "huf": -16.2,
+   "kick": -10.7,
+   "snare": -14.3,
+   "triangel": -20.3,
+   "becken": -17.1
+  },
+  "eq": [
+   1.0,
+   1.7,
+   3.4,
+   0.7,
+   -1.0,
+   -3.0,
+   -0.9,
+   -0.8,
+   -2.2,
+   0.5
+  ],
+  "limiter": -0.3,
+  "mischzeit": 6
+ },
+ "kirsche": {
+  "titel": "Blütengalopp",
+  "bpm": 142,
+  "dauer": 54.0845,
+  "start": 0.15,
+  "kb": 748,
+  "lufs": -16.0,
+  "spitze": -2.11,
+  "teile": {
+   "a1": -17.7,
+   "b": -15.9,
+   "a2": -15.9,
+   "c": -14.8
+  },
+  "naht": {
+   "sprung": 0.0174,
+   "klick_zu_umgebung": 0.88,
+   "pegel_vor_nach": [
+    -18.9,
+    -18.6
+   ]
+  },
+  "balance": {
+   "floete": -5.9,
+   "oboe": -10.4,
+   "geige": -6.8,
+   "celesta": -12.3,
+   "bratsche": -9.6,
+   "bass": -6.8,
+   "celli": -10.6,
+   "gitarre": -11.2,
+   "horn": -12.6,
+   "klarinette": -11.4,
+   "kick": -10.7,
+   "huf": -15.0,
+   "shaker": -19.1,
+   "snare": -14.5,
+   "triangel": -20.1,
+   "becken": -17.8
+  },
+  "eq": [
+   1.0,
+   1.4,
+   3.1,
+   0.4,
+   -0.5,
+   -2.5,
+   -2.5,
+   0.6,
+   2.3,
+   3.0
+  ],
+  "limiter": 0.0,
+  "mischzeit": 11
+ },
+ "strand": {
+  "titel": "Strandgalopp",
+  "bpm": 148,
+  "dauer": 51.8919,
+  "start": 0.15,
+  "kb": 719,
+  "lufs": -16.0,
+  "spitze": -2.89,
+  "teile": {
+   "a1": -17.5,
+   "c": -16.5,
+   "b": -15.3,
+   "a2": -15.1
+  },
+  "naht": {
+   "sprung": 0.0195,
+   "klick_zu_umgebung": 0.61,
+   "pegel_vor_nach": [
+    -17.0,
+    -18.8
+   ]
+  },
+  "balance": {
+   "xylofon": -5.5,
+   "gitarre": -7.5,
+   "bass": -6.8,
+   "fagott": -13.9,
+   "floete": -7.7,
+   "klarinette": -11.0,
+   "trompete": -8.7,
+   "horn": -11.8,
+   "streicher": -12.5,
+   "kick": -9.0,
+   "rim": -13.4,
+   "shaker": -17.1,
+   "holz": -15.4,
+   "snare": -13.2,
+   "glocke": -21.0,
+   "becken": -15.9,
+   "tamb": -20.0,
+   "tom": -15.8
+  },
+  "eq": [
+   1.0,
+   0.8,
+   2.3,
+   1.6,
+   -0.0,
+   -1.0,
+   -2.0,
+   -1.7,
+   -1.6,
+   3.0
+  ],
+  "limiter": 0.0,
+  "mischzeit": 8
+ },
+ "wueste": {
+  "titel": "Canyon-Ritt",
+  "bpm": 156,
+  "dauer": 49.23077,
+  "start": 0.15,
+  "kb": 682,
+  "lufs": -15.9,
+  "spitze": -2.64,
+  "teile": {
+   "a1": -17.2,
+   "b": -15.7,
+   "c": -15.5,
+   "a2": -15.6
+  },
+  "naht": {
+   "sprung": 0.0277,
+   "klick_zu_umgebung": 0.89,
+   "pegel_vor_nach": [
+    -18.3,
+    -18.9
+   ]
+  },
+  "balance": {
+   "gitarre": -8.6,
+   "bass": -6.8,
+   "celli": -11.8,
+   "trompete": -4.8,
+   "trompete2": -10.4,
+   "geige": -8.5,
+   "horn": -10.2,
+   "pikkolo": -15.1,
+   "xylofon": -13.0,
+   "kick": -9.1,
+   "snare": -10.6,
+   "huf": -14.4,
+   "tamb": -18.6,
+   "becken": -15.4,
+   "tom": -15.1
+  },
+  "eq": [
+   1.0,
+   1.2,
+   2.6,
+   1.1,
+   -1.5,
+   -2.1,
+   -1.4,
+   0.2,
+   0.8,
+   3.0
+  ],
+  "limiter": 0.0,
+  "mischzeit": 7
+ }
+}
