@@ -2,7 +2,7 @@
 
 A small horse-racing party game for the whole family. Up to four players share one tablet, one button each.
 
-**Play:** https://janleonhardt88-arch.github.io/maehnen-galopp/
+**Play:** https://janleonhardt88-arch.github.io/m-hnengallop/
 
 Or download `Maehnen-Galopp.html` and open it in Chrome. It is one single file: no internet, no account, no ads, no tracking.
 
