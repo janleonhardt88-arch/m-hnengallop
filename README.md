@@ -4,6 +4,8 @@ A small animal-racing party game for the whole family. Up to four players share 
 
 **Play:** https://janleonhardt88-arch.github.io/m-hnengallop/
 
+**Install as an app:** open the link in Chrome on an Android tablet and tap INSTALL AS APP below the start board, or use the Chrome menu, "Add to home screen", "Install". After that it starts from its icon in full screen and works offline.
+
 Or download `Maehnen-Galopp.html` and open it in Chrome. It is one single file: no internet, no account, no ads, no tracking.
 
 ## How to play
@@ -18,6 +20,8 @@ Seven tracks, ten animals, German and English (button on the first screen). On a
 ## Auf Deutsch
 
 Ein kleines Tierrennen für die ganze Familie. Bis zu vier Leute spielen gemeinsam an einem Tablet, jeder mit einer Taste. Zehn Tiere stehen zur Wahl (zwei Ponys, Katze, Hund, Oktopus, Lama, Papagei, Hase, Fuchs und Pinguin). **Halten** lädt Kraft, **Loslassen** gibt Schub. In Kurven lädt sie schneller, auf der Geraden trägt der Schub am weitesten. Wer zu lange hält, torkelt in einer Konfettiwolke. Spielen: Link oben öffnen, oder `Maehnen-Galopp.html` herunterladen und in Chrome öffnen.
+
+**Als App installieren:** Link in Chrome auf dem Tablet öffnen, dann unter der Starttafel auf ALS APP INSTALLIEREN tippen. Oder im Chrome-Menü „Zum Startbildschirm hinzufügen“ und „Installieren“. Danach startet das Spiel über sein Symbol im Vollbild, auch ohne Internet.
 
 ## Build
 

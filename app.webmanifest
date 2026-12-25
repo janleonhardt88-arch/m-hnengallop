@@ -1,0 +1,36 @@
+{
+  "name": "Tier-Galopp",
+  "short_name": "Tier-Galopp",
+  "description": "Tierrennen für bis zu vier Leute an einem Tablet",
+  "lang": "de",
+  "id": "/m-hnengallop/",
+  "start_url": "./Maehnen-Galopp.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#6f9a4c",
+  "theme_color": "#6f9a4c",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "symbol/symbol-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "symbol/symbol-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "symbol/symbol-maske-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

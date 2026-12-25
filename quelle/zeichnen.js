@@ -281,6 +281,7 @@ function zeichnen() {
     sprachwahl(mx + SPRACHE_X, my + SPRACHE_Y); text(sag('COMPUTERTIERE'), mx - 138, my + STUFE_Y - 25, FARBE.holzD);
     STAERKEN.forEach((q, i) => { const x = STUFE_X(i), an = Z.stufe === i; balken(x - 40, my + STUFE_Y - 14, 80, 30, 5, FARBE.holzK); balken(x - 38, my + STUFE_Y - 12, 76, 24, 4, an ? FARBE.gold : FARBE.papierD); text(sag(q.wort), x, my + STUFE_Y, an ? FARBE.dunkel : FARBE.holzM); });
     for (const [u, z] of [[104, 0], [190, 1]]) { scheibe(mx + u, my + COMPUTER_Y + 2, 16, FARBE.holzK); scheibe(mx + u, my + COMPUTER_Y, 16, FARBE.holzD); scheibe(mx + u, my + COMPUTER_Y, 14, FARBE.gold); kasten(mx + u - 6, my + COMPUTER_Y - 1, 13, 3, FARBE.dunkel); if (z) kasten(mx + u - 1, my + COMPUTER_Y - 6, 3, 13, FARBE.dunkel); }
+    if (APP.frage) appMalen(mx);
     text('' + Z.computer, mx + 147, my + COMPUTER_Y, FARBE.dunkel, { zoom: 4 });
   } else if (Z.modus === 'tipp') {
     const n = Z.feld.length, sp = n === 4 || n < 3 ? 2 : 3, ze = Math.ceil(n / sp), Z_B = sp === 2 ? 248 : 184, B = Math.max(380, sp * Z_B + 28), H = ze * 57 + 62, y0 = my - (H >> 1) - (ze < 3 ? 13 : 6); tafel(mx - (B >> 1), y0, B, H);

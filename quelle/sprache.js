@@ -13,7 +13,7 @@ const ENGLISCH = {
   'TIPP: ': 'PICK: ', 'TIPP': 'PICK', 'TIPP +1': 'PICK +1', 'PLATZ +': 'PLACE +', 'NÄCHSTES MAL!': 'NEXT TIME!',
   'HALTEN: KRAFT LÄDT': 'HOLD: POWER CHARGES', 'BEIM HAKEN LOSLASSEN': 'LET GO AT THE TICK', 'HALTEN!': 'HOLD!', 'LOSLASSEN!': 'LET GO!', 'SUPER!': 'SUPER!', 'LÄNGER!': 'LONGER!', 'ZU LANG!': 'TOO LONG!', 'ZU FRÜH!': 'TOO EARLY!', 'ZU SPÄT!': 'TOO LATE!',
   'LOS!': 'GO!', 'LETZTE RUNDE!': 'LAST LAP!', 'RENNEN ': 'RACE ', ' VON ': ' OF ', ' GEWINNT!': ' WINS!', ' HOLT DEN POKAL!': ' WINS THE CUP!', 'GETEILTER POKAL!': 'SHARED CUP!',
-  'ZURÜCK ZU DEN PLÄTZEN?': 'BACK TO THE START?', 'JA': 'YES', 'NEIN': 'NO',
+  'ZURÜCK ZU DEN PLÄTZEN?': 'BACK TO THE START?', 'JA': 'YES', 'NEIN': 'NO', 'ALS APP INSTALLIEREN': 'INSTALL AS APP',
   'Tier-Galopp': 'Critter Gallop', 'Bitte das Tablet quer hinlegen.': 'Please turn the tablet sideways.', 'Das Spiel braucht einen aktuellen Browser, am besten Chrome.': 'This game needs an up-to-date browser, ideally Chrome.',
 };
 const sag = (w) => SPRACHE.en ? ENGLISCH[w] ?? w : w;

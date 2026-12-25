@@ -23,12 +23,12 @@ function bild(jetzt) {
 }
 function vollbild() { // beim ersten Loslassen auf Touchgeräten, Bildschirm bleibt an
   const e = document.documentElement;
-  if (!document.fullscreenElement && e.requestFullscreen && matchMedia('(pointer: coarse)').matches) e.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => { })).catch(() => { });
+  if (!document.fullscreenElement && !matchMedia('(display-mode: fullscreen)').matches && e.requestFullscreen && matchMedia('(pointer: coarse)').matches) e.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => { })).catch(() => { });
   if (navigator.wakeLock && !Z.wach) { Z.wach = true; navigator.wakeLock.request('screen').then(w => w.addEventListener('release', () => { Z.wach = false; }), () => { Z.wach = false; }); }
 }
 const stelle = (e) => { const b = leinwand.getBoundingClientRect(); return [(e.clientX - b.left) / ansicht.s, (e.clientY - b.top) / ansicht.s]; };
 addEventListener('pointerdown', (e) => { e.preventDefault(); if (ansicht && INTRO.phase === 'aus') runter(e.pointerId, ...stelle(e)); }, { passive: false });
-addEventListener('pointerup', (e) => { if (ansicht && INTRO.phase !== 'aus') { tonStart(); introTipp(); } else hoch(e.pointerId); vollbild(); }); addEventListener('pointercancel', (e) => hoch(e.pointerId));
+addEventListener('pointerup', (e) => { if (ansicht && INTRO.phase !== 'aus') { tonStart(); introTipp(); } else hoch(e.pointerId); if (APP.los) appFragen(); else vollbild(); }); addEventListener('pointercancel', (e) => hoch(e.pointerId));
 for (const n of ['contextmenu', 'touchstart', 'touchmove', 'gesturestart', 'selectstart']) addEventListener(n, (e) => e.preventDefault(), { passive: false });
 addEventListener('keydown', (e) => { if (INTRO.phase !== 'aus') { if (ansicht && !e.repeat && (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape' || (e.key >= '1' && e.key <= '4'))) { tonStart(); introTipp(); } return; } const i = '1234'.indexOf(e.key); if (e.key.length === 1 && i >= 0 && !e.repeat && !Z.frage) { tonStart(); finger.set('t' + i, Z.sitze[i]); druck(Z.sitze[i]); } });
 addEventListener('keyup', (e) => { const i = '1234'.indexOf(e.key); if (e.key.length === 1 && i >= 0) hoch('t' + i); });

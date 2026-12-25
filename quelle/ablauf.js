@@ -35,6 +35,7 @@ const KNOEPFE = [
   { id: 'zurueck', r: 23, wann: () => Z.modus !== 'plaetze', x: () => (BILD.b >> 1) + 24, y: () => 24, tu: () => { Z.frage = 1; alleLos(); } },
   { id: 'film', r: 23, wann: () => Z.modus === 'plaetze', x: () => (BILD.b >> 1) + 24, y: () => 24, tu: () => { Z.film = true; } },
   { id: 'sprache', r: 29, wann: () => Z.modus === 'plaetze' && !Z.frage, x: () => (BILD.b >> 1) + SPRACHE_X, y: () => START_Y() + SPRACHE_Y, tu: () => { spracheSetzen(!SPRACHE.en, true); KLANG.tipp(); } },
+  { id: 'app', r: 22, rb: 125, wann: () => APP.frage && Z.modus === 'plaetze' && !Z.frage, x: () => BILD.b >> 1, y: () => APP_Y(), tu: () => { APP.los = true; KLANG.tipp(); } },
   { id: 'weniger', r: 29, wann: () => Z.modus === 'plaetze', x: () => BILD.b / 2 + 104, y: () => START_Y() + COMPUTER_Y, tu: () => { Z.computer = Math.max(0, Z.computer - 1); KLANG.tipp(); } },
   { id: 'mehr', r: 29, wann: () => Z.modus === 'plaetze', x: () => BILD.b / 2 + 190, y: () => START_Y() + COMPUTER_Y, tu: () => { Z.computer = Math.min(PLAETZE - menschen().length, Z.computer + 1); KLANG.tipp(); } },
   ...STAERKEN.map((_, i) => ({ id: 'stufe' + i, r: 20, rb: 41, wann: () => Z.modus === 'plaetze' && !Z.frage, x: () => STUFE_X(i), y: () => START_Y() + STUFE_Y, tu: () => { Z.stufe = i; KLANG.setzen(i * 2); try { localStorage.setItem('maehnen-galopp-stufe', i); } catch { } } })),

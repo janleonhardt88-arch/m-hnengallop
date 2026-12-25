@@ -50,7 +50,7 @@ const ENGLISCH = {
   'TIPP: ': 'PICK: ', 'TIPP': 'PICK', 'TIPP +1': 'PICK +1', 'PLATZ +': 'PLACE +', 'NÄCHSTES MAL!': 'NEXT TIME!',
   'HALTEN: KRAFT LÄDT': 'HOLD: POWER CHARGES', 'BEIM HAKEN LOSLASSEN': 'LET GO AT THE TICK', 'HALTEN!': 'HOLD!', 'LOSLASSEN!': 'LET GO!', 'SUPER!': 'SUPER!', 'LÄNGER!': 'LONGER!', 'ZU LANG!': 'TOO LONG!', 'ZU FRÜH!': 'TOO EARLY!', 'ZU SPÄT!': 'TOO LATE!',
   'LOS!': 'GO!', 'LETZTE RUNDE!': 'LAST LAP!', 'RENNEN ': 'RACE ', ' VON ': ' OF ', ' GEWINNT!': ' WINS!', ' HOLT DEN POKAL!': ' WINS THE CUP!', 'GETEILTER POKAL!': 'SHARED CUP!',
-  'ZURÜCK ZU DEN PLÄTZEN?': 'BACK TO THE START?', 'JA': 'YES', 'NEIN': 'NO',
+  'ZURÜCK ZU DEN PLÄTZEN?': 'BACK TO THE START?', 'JA': 'YES', 'NEIN': 'NO', 'ALS APP INSTALLIEREN': 'INSTALL AS APP',
   'Tier-Galopp': 'Critter Gallop', 'Bitte das Tablet quer hinlegen.': 'Please turn the tablet sideways.', 'Das Spiel braucht einen aktuellen Browser, am besten Chrome.': 'This game needs an up-to-date browser, ideally Chrome.',
 };
 const sag = (w) => SPRACHE.en ? ENGLISCH[w] ?? w : w;
@@ -639,6 +639,7 @@ const KNOEPFE = [
   { id: 'zurueck', r: 23, wann: () => Z.modus !== 'plaetze', x: () => (BILD.b >> 1) + 24, y: () => 24, tu: () => { Z.frage = 1; alleLos(); } },
   { id: 'film', r: 23, wann: () => Z.modus === 'plaetze', x: () => (BILD.b >> 1) + 24, y: () => 24, tu: () => { Z.film = true; } },
   { id: 'sprache', r: 29, wann: () => Z.modus === 'plaetze' && !Z.frage, x: () => (BILD.b >> 1) + SPRACHE_X, y: () => START_Y() + SPRACHE_Y, tu: () => { spracheSetzen(!SPRACHE.en, true); KLANG.tipp(); } },
+  { id: 'app', r: 22, rb: 125, wann: () => APP.frage && Z.modus === 'plaetze' && !Z.frage, x: () => BILD.b >> 1, y: () => APP_Y(), tu: () => { APP.los = true; KLANG.tipp(); } },
   { id: 'weniger', r: 29, wann: () => Z.modus === 'plaetze', x: () => BILD.b / 2 + 104, y: () => START_Y() + COMPUTER_Y, tu: () => { Z.computer = Math.max(0, Z.computer - 1); KLANG.tipp(); } },
   { id: 'mehr', r: 29, wann: () => Z.modus === 'plaetze', x: () => BILD.b / 2 + 190, y: () => START_Y() + COMPUTER_Y, tu: () => { Z.computer = Math.min(PLAETZE - menschen().length, Z.computer + 1); KLANG.tipp(); } },
   ...STAERKEN.map((_, i) => ({ id: 'stufe' + i, r: 20, rb: 41, wann: () => Z.modus === 'plaetze' && !Z.frage, x: () => STUFE_X(i), y: () => START_Y() + STUFE_Y, tu: () => { Z.stufe = i; KLANG.setzen(i * 2); try { localStorage.setItem('maehnen-galopp-stufe', i); } catch { } } })),
@@ -1093,6 +1094,7 @@ function zeichnen() {
     sprachwahl(mx + SPRACHE_X, my + SPRACHE_Y); text(sag('COMPUTERTIERE'), mx - 138, my + STUFE_Y - 25, FARBE.holzD);
     STAERKEN.forEach((q, i) => { const x = STUFE_X(i), an = Z.stufe === i; balken(x - 40, my + STUFE_Y - 14, 80, 30, 5, FARBE.holzK); balken(x - 38, my + STUFE_Y - 12, 76, 24, 4, an ? FARBE.gold : FARBE.papierD); text(sag(q.wort), x, my + STUFE_Y, an ? FARBE.dunkel : FARBE.holzM); });
     for (const [u, z] of [[104, 0], [190, 1]]) { scheibe(mx + u, my + COMPUTER_Y + 2, 16, FARBE.holzK); scheibe(mx + u, my + COMPUTER_Y, 16, FARBE.holzD); scheibe(mx + u, my + COMPUTER_Y, 14, FARBE.gold); kasten(mx + u - 6, my + COMPUTER_Y - 1, 13, 3, FARBE.dunkel); if (z) kasten(mx + u - 1, my + COMPUTER_Y - 6, 3, 13, FARBE.dunkel); }
+    if (APP.frage) appMalen(mx);
     text('' + Z.computer, mx + 147, my + COMPUTER_Y, FARBE.dunkel, { zoom: 4 });
   } else if (Z.modus === 'tipp') {
     const n = Z.feld.length, sp = n === 4 || n < 3 ? 2 : 3, ze = Math.ceil(n / sp), Z_B = sp === 2 ? 248 : 184, B = Math.max(380, sp * Z_B + 28), H = ze * 57 + 62, y0 = my - (H >> 1) - (ze < 3 ? 13 : 6); tafel(mx - (B >> 1), y0, B, H);
@@ -1215,6 +1217,20 @@ function introBild(dt) {
   BILD.px = alt; INTRO.stift.putImageData(INTRO.puffer, 0, 0);
 }
 
+// Installation als App: nur über den Link im Browser, nicht bei der heruntergeladenen Datei. Der Browser meldet selbst, wann er installieren kann, dann erscheint der Knopf unter der Starttafel
+const APP = { frage: null, los: false };
+if (location.protocol.startsWith('http')) {
+  const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'app.webmanifest'; document.head.append(l);
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); APP.frage = e; }); addEventListener('appinstalled', () => { APP.frage = null; });
+  if (navigator.serviceWorker) { const alt = navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js').catch(() => { }); navigator.serviceWorker.addEventListener('controllerchange', () => { if (alt && INTRO.phase === 'bereit') location.reload(); }); } // neue Fassung gleich zeigen, aber nie mitten im Spiel
+}
+const APP_Y = () => START_Y() + 184, APP_B = () => textBreite(sag('ALS APP INSTALLIEREN'), 2) + 54;
+function appMalen(mx) {
+  const y = APP_Y(), b = APP_B(), l = mx - (b >> 1); balken(l, y - 16, b, 34, 6, FARBE.holzK); balken(l + 2, y - 14, b - 4, 28, 5, FARBE.gold); text(sag('ALS APP INSTALLIEREN'), mx + 12, y, FARBE.dunkel);
+  kasten(l + 18, y - 9, 3, 9, FARBE.dunkel); for (let i = 0; i < 6; i++) kasten(l + 14 + i, y - 2 + i, 11 - 2 * i, 1, FARBE.dunkel); kasten(l + 12, y + 6, 15, 2, FARBE.dunkel); // Pfeil nach unten auf eine Linie
+}
+function appFragen() { const f = APP.frage; APP.los = false; APP.frage = null; if (!f) return; if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); f.prompt(); } // muss direkt beim Loslassen des Fingers laufen, sonst lehnt der Browser ab
+
 // Bildfläche, Finger und Takt
 const leinwand = document.getElementById('bild'), stift = leinwand.getContext('2d', { alpha: false });
 let puffer = null, ansicht = null, letzte = 0, rest = 0, last = 0, halb = false, takt = 0; // last: mittlere Zeichenzeit in ms
@@ -1240,12 +1256,12 @@ function bild(jetzt) {
 }
 function vollbild() { // beim ersten Loslassen auf Touchgeräten, Bildschirm bleibt an
   const e = document.documentElement;
-  if (!document.fullscreenElement && e.requestFullscreen && matchMedia('(pointer: coarse)').matches) e.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => { })).catch(() => { });
+  if (!document.fullscreenElement && !matchMedia('(display-mode: fullscreen)').matches && e.requestFullscreen && matchMedia('(pointer: coarse)').matches) e.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => { })).catch(() => { });
   if (navigator.wakeLock && !Z.wach) { Z.wach = true; navigator.wakeLock.request('screen').then(w => w.addEventListener('release', () => { Z.wach = false; }), () => { Z.wach = false; }); }
 }
 const stelle = (e) => { const b = leinwand.getBoundingClientRect(); return [(e.clientX - b.left) / ansicht.s, (e.clientY - b.top) / ansicht.s]; };
 addEventListener('pointerdown', (e) => { e.preventDefault(); if (ansicht && INTRO.phase === 'aus') runter(e.pointerId, ...stelle(e)); }, { passive: false });
-addEventListener('pointerup', (e) => { if (ansicht && INTRO.phase !== 'aus') { tonStart(); introTipp(); } else hoch(e.pointerId); vollbild(); }); addEventListener('pointercancel', (e) => hoch(e.pointerId));
+addEventListener('pointerup', (e) => { if (ansicht && INTRO.phase !== 'aus') { tonStart(); introTipp(); } else hoch(e.pointerId); if (APP.los) appFragen(); else vollbild(); }); addEventListener('pointercancel', (e) => hoch(e.pointerId));
 for (const n of ['contextmenu', 'touchstart', 'touchmove', 'gesturestart', 'selectstart']) addEventListener(n, (e) => e.preventDefault(), { passive: false });
 addEventListener('keydown', (e) => { if (INTRO.phase !== 'aus') { if (ansicht && !e.repeat && (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape' || (e.key >= '1' && e.key <= '4'))) { tonStart(); introTipp(); } return; } const i = '1234'.indexOf(e.key); if (e.key.length === 1 && i >= 0 && !e.repeat && !Z.frage) { tonStart(); finger.set('t' + i, Z.sitze[i]); druck(Z.sitze[i]); } });
 addEventListener('keyup', (e) => { const i = '1234'.indexOf(e.key); if (e.key.length === 1 && i >= 0) hoch('t' + i); });
