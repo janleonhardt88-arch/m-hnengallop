@@ -3,9 +3,10 @@
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads'), os = require('os'), fs = require('fs'), path = require('path'), zlib = require('zlib');
 const G = 1.15, GRAD = Math.PI / 180, PHASEN = 10;
 const ZUSTAND = [{ mlen: 1 }, { mlen: 1.3, duck: 0.3 }, { mlen: 1.6, duck: 0.65 }, { mlen: 1.95, duck: 1 }, { mlen: 1.6, reck: 1 }];
-function liste() { // [pferd, winkel, haltung]
+const { ARTEN } = require('./pferd.cjs');
+function liste() { // [tier, winkel, haltung]
   const L = [];
-  for (let a = 0; a < 8; a++) {
+  for (let a = 0; a < ARTEN.length; a++) {
     for (let z = 0; z < 5; z++) for (let w = -90; w <= 90; w += 15) for (let p = 0; p < PHASEN; p++) L.push([a, w * GRAD, { G, lauf: 1, phase: p / PHASEN, ...ZUSTAND[z] }]);
     for (let w = -90; w <= 90; w += 15) L.push([a, w * GRAD, { G, lauf: 0, phase: 0, schwindel: 1, wehen: 0.3 }]); // Torkeln: dreht sich im Kreis
     for (let p = 0; p < 6; p++) L.push([a, 0.12, { G, lauf: 0, phase: p / 6, flach: 1, kopfNick: Math.sin(p / 6 * 6.283) * 0.05 }]); // steht am Start

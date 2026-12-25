@@ -53,9 +53,9 @@ function ellipse(rx, ry) {
 }
 const RX = 32, RY = 14;
 function boden(x, y, c, a, fuss) { if (x < 0 || y < 0 || x >= BILD.b || y >= BILD.h) return; const p = y * BILD.b + x; if (EBENE[p] <= fuss) BILD.px[p] = a >= 1 ? c : mischwert(BILD.px[p], c, a); } // Licht am Boden verschwindet hinter Zaun und Stroh
-function bodenring(p, o) { // dünner Ring in Sitzfarbe unter dem eigenen Pferd
-  if (!p.sitz) return; const x = Math.round(o.x), y = Math.round(o.y), fz = Math.round(o.f), E = ellipse(RX, RY), c = LICHT[p.pferd], d = TIEF[p.pferd];
-  for (let k = 0; k < E.length; k += 3) { boden(x + E[k], y + E[k + 1] + 2, d, p.pferd === 3 ? 0.95 : 0.5, fz); if (p.pferd === 3) boden(x + E[k], y + E[k + 1] - 1, d, 0.8, fz); } for (let k = 0; k < E.length; k += 3) { boden(x + E[k], y + E[k + 1], c, 1, fz); boden(x + E[k], y + E[k + 1] + 1, c, 1, fz); }
+function bodenring(p, o) { // dünner Ring in Sitzfarbe unter dem eigenen Tier
+  if (!p.sitz) return; const x = Math.round(o.x), y = Math.round(o.y), fz = Math.round(o.f), E = ellipse(RX, RY), c = LICHT[p.pferd], d = TIEF[p.pferd], hell = !!PFERDE[p.pferd].wolke;
+  for (let k = 0; k < E.length; k += 3) { boden(x + E[k], y + E[k + 1] + 2, d, hell ? 0.95 : 0.5, fz); if (hell) boden(x + E[k], y + E[k + 1] - 1, d, 0.9, fz); } for (let k = 0; k < E.length; k += 3) { boden(x + E[k], y + E[k + 1], c, 1, fz); boden(x + E[k], y + E[k + 1] + 1, c, 1, fz); }
 }
 // Laden: der Lichtring schließt sich um das Pferd. Voll: er brennt wie in T3. Hintere Hälfte hinter dem Pferd, vordere davor
 function ladering(p, o, vorn) {
@@ -183,7 +183,7 @@ function platzMalen(s) {
   else if (Z.modus === 'tipp') {
     const b = t - s.sprung < 0.15 ? 3 : 0, [u, v] = neben(s, 34, 30); if (b) scheibe(u, v, 27 + b, FARBE.weiss); kopfRund(s.tipp, u, v, 23, d, 2, LICHT[s.tipp], 2); schildNeben(s, sag('TIPP: ') + sag(PFERDE[s.tipp].name), 1, TIEF[i], FARBE.weiss, 66); auftrag(0, 66);
   } else if (p) {
-    if (!Z.rennen.los && Z.erstes) { schildNeben(s, 'HALTEN: MÄHNE LÄDT', 1, TIEF[i]); schildNeben(s, 'BEIM HAKEN LOSLASSEN', 0, FARBE.dunkel, FARBE.gold); }
+    if (!Z.rennen.los && Z.erstes) { schildNeben(s, 'HALTEN: KRAFT LÄDT', 1, TIEF[i]); schildNeben(s, 'BEIM HAKEN LOSLASSEN', 0, FARBE.dunkel, FARBE.gold); }
     else { const [u, v] = neben(s, 70, 20); kopfRund(s.tipp, u, v, 15, d, 2, LICHT[s.tipp]); if (!Z.rennen.los || t - Z.losT < 4) { const [a, b] = neben(s, 114, 18); text(sag('TIPP'), a, b, FARBE.gold, { dreh: d, rand: FARBE.dunkel }); } }
     if (Z.rennen.los) { const [u, v] = neben(s, 30, 22); text(p.platz + '.', u, v, p.ziel !== null ? FARBE.gold : FARBE.weiss, { dreh: d, zoom: 4, rand: TIEF[i] }); }
     if (s.wort === 'HALTEN!' && t < s.wortZeit) an(-8 - (Math.floor(t * 2.5) % 2) * 9, 2, (u, v) => stempeln(HAENDE[d], u, v));
@@ -203,11 +203,11 @@ function logo(x, y, z = 6, fall = null) {
   const reihe = (w, yy, von) => {
     let u = x - (textBreite(w, z) >> 1);
     [...w].forEach((b, i) => {
-      const br = textBreite(b, z), h = fall ? fall(i + von * 2) : 0, m = u + (br >> 1), c = PFERDEFARBEN[(i + von) % 8], hub = Math.round(Math.sin(Z.t * 2.4 + i * 0.7 + von) * 2 - (h || 0)); u += br + luft(z); if (h === null) return;
+      const br = textBreite(b, z), h = fall ? fall(i + von * 2) : 0, m = u + (br >> 1), c = PFERDEFARBEN[(i + von) % PFERDEFARBEN.length], hub = Math.round(Math.sin(Z.t * 2.4 + i * 0.7 + von) * 2 - (h || 0)); u += br + luft(z); if (h === null) return;
       text(b, m, yy + hub + 4, FARBE.holzK, { zoom: z, rand: FARBE.holzK, breit: 3, dick: 3 }); text(b, m, yy + hub, [5, 4, 4, 3, 3, 2].map(k => c[FL.haar + k]), { zoom: z, rand: FARBE.holzK, breit: 3 });
     });
   };
-  reihe(sag('MÄHNEN'), y, 0); reihe(sag('GALOPP'), y + Math.round(9.6 * z), 3);
+  reihe(sag('TIER'), y, 0); reihe(sag('GALOPP'), y + Math.round(9.6 * z), 3);
 }
 const KAROTTE = zeichnung(['...gg.g..', '....gggg.', '.kkkkgg..', 'koOooogg.', 'kooooook.', '.kooOook.', '..koook..', '...kook..', '....kk...'], { g: hex('#5da844'), k: hex('#7a3a12'), o: hex('#ee8534'), O: hex('#ffbe78') }, 6, 5, 8);
 function pokal(x, y) { // goldener Becher, aus dem die Karotte schaut. y ist der Boden
@@ -275,13 +275,15 @@ function zeichnen() {
   szene(); const mx = BILD.b >> 1, my = BILD.h >> 1, t = Z.t - Z.t0;
   if (Z.modus === 'plaetze') {
     const my = START_Y(); tafel(mx - 243, my - 160, 486, 320); logo(mx, my - 112); wahlMalen(mx, my + WAHL_Y);
-    const n = menschen().length; text(sag(n ? (n > 1 || Z.computer ? 'ALLE FERTIG? DANN LOS!' : 'WER SPIELT NOCH MIT?') : 'TIPP AUF DEIN PLUS!'), mx, my + 78, FARBE.dunkel); sprachwahl(mx + SPRACHE_X, my + SPRACHE_Y); text(sag('COMPUTERPFERDE'), mx - 138, my + STUFE_Y - 25, FARBE.holzD);
+    const n = menschen().length, m = Math.max(navigator.maxTouchPoints, Z.finger || 0), warn = m && n > Math.max(1, m);
+    if (warn) schild(sag('DIESES GERÄT ERKENNT NUR ') + m + sag(' FINGER'), mx, my + 78, 0, FARBE.rot);
+    else text(sag(n ? (n > 1 || Z.computer ? 'ALLE FERTIG? DANN LOS!' : 'WER SPIELT NOCH MIT?') : 'TIPP AUF DEIN PLUS!'), mx, my + 78, FARBE.dunkel);
+    sprachwahl(mx + SPRACHE_X, my + SPRACHE_Y); text(sag('COMPUTERTIERE'), mx - 138, my + STUFE_Y - 25, FARBE.holzD);
     STAERKEN.forEach((q, i) => { const x = STUFE_X(i), an = Z.stufe === i; balken(x - 40, my + STUFE_Y - 14, 80, 30, 5, FARBE.holzK); balken(x - 38, my + STUFE_Y - 12, 76, 24, 4, an ? FARBE.gold : FARBE.papierD); text(sag(q.wort), x, my + STUFE_Y, an ? FARBE.dunkel : FARBE.holzM); });
     for (const [u, z] of [[104, 0], [190, 1]]) { scheibe(mx + u, my + COMPUTER_Y + 2, 16, FARBE.holzK); scheibe(mx + u, my + COMPUTER_Y, 16, FARBE.holzD); scheibe(mx + u, my + COMPUTER_Y, 14, FARBE.gold); kasten(mx + u - 6, my + COMPUTER_Y - 1, 13, 3, FARBE.dunkel); if (z) kasten(mx + u - 1, my + COMPUTER_Y - 6, 3, 13, FARBE.dunkel); }
     text('' + Z.computer, mx + 147, my + COMPUTER_Y, FARBE.dunkel, { zoom: 4 });
-    const m = Math.max(navigator.maxTouchPoints, Z.finger || 0); if (m && n > Math.max(1, m)) schild(sag('DIESES GERÄT ERKENNT NUR ') + m + sag(' FINGER'), mx, my + 84, 0, FARBE.rot);
   } else if (Z.modus === 'tipp') {
-    const n = Z.feld.length, sp = n === 4 || n < 3 ? 2 : 3, ze = Math.ceil(n / sp), Z_B = sp === 2 ? 270 : 184, B = Math.max(380, sp * Z_B + 28), H = ze * 57 + 62, y0 = my - (H >> 1) - (ze < 3 ? 13 : 6); tafel(mx - (B >> 1), y0, B, H);
+    const n = Z.feld.length, sp = n === 4 || n < 3 ? 2 : 3, ze = Math.ceil(n / sp), Z_B = sp === 2 ? 248 : 184, B = Math.max(380, sp * Z_B + 28), H = ze * 57 + 62, y0 = my - (H >> 1) - (ze < 3 ? 13 : 6); tafel(mx - (B >> 1), y0, B, H);
     text(sag('RENNEN ') + Z.nr + '/' + RENNEN_JE_POKAL() + ': ' + sag(ORT.name), mx, y0 + 31, FARBE.dunkel);
     Z.feld.forEach((f, i) => {
       const inZeile = Math.min(sp, n - Math.floor(i / sp) * sp), x = Math.round(mx + ((i % sp) - (inZeile - 1) / 2) * Z_B - Z_B / 2 + 32), y = y0 + 74 + Math.floor(i / sp) * 57, l = x + 28, w = PFERDE[f.pferd], n_ = sag(w.name), was = sag(sp === 2 ? w.kurz : w.talent);

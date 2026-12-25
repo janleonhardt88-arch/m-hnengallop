@@ -30,16 +30,16 @@ function rauschen(von, bis, dauer, o = {}) {
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.laut ?? 0.15, t + (o.ein || 0.01)); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
   s.connect(f); f.connect(g); g.connect(TON.haupt); s.start(t, Math.random() * 0.5); s.stop(t + dauer + 0.02);
 }
-const LEITER = [392, 440, 494, 587, 659, 784, 880, 988];
+const LEITER = [392, 440, 494, 523, 587, 659, 740, 784, 880, 988];
 const KLANG = {
   tipp: () => klang(660, 0.07, { laut: 0.09 }),
   fertig: () => { klang(659, 0.1, { laut: 0.1 }); klang(988, 0.16, { laut: 0.1, nach: 0.08 }); },
-  setzen: (i) => { klang(LEITER[i % 8], 0.18, { laut: 0.12 }); klang(LEITER[i % 8] * 2, 0.12, { laut: 0.04, nach: 0.04 }); },
+  setzen: (i) => { const f = LEITER[i % LEITER.length]; klang(f, 0.18, { laut: 0.12 }); klang(f * 2, 0.12, { laut: 0.04, nach: 0.04 }); },
   zaehl: () => klang(440, 0.16, { laut: 0.1, art: 'square' }),
   los: () => { klang(880, 0.45, { laut: 0.1, art: 'square' }); rauschen(900, 2600, 0.5, { laut: 0.1 }); },
   huf: (laut, holz) => holz ? klang([310, 190], 0.05, { laut: laut * 1.3, art: 'square' }) : rauschen(260, 120, 0.055, { laut: laut * 2.4, art: 'lowpass' }),
   schub: (c) => rauschen(500, 1500 + 900 * c, 0.3 + 0.2 * c, { laut: 0.07 + 0.05 * c }),
-  voll: (i) => { const f = LEITER[i % 8]; rauschen(500, 3600, 0.6, { laut: 0.15 }); [1, 1.25, 1.5, 2].forEach((m, k) => klang(f * m, k === 3 ? 0.3 : 0.12, { laut: 0.1, nach: k * 0.06 })); },
+  voll: (i) => { const f = LEITER[i % LEITER.length]; rauschen(500, 3600, 0.6, { laut: 0.15 }); [1, 1.25, 1.5, 2].forEach((m, k) => klang(f * m, k === 3 ? 0.3 : 0.12, { laut: 0.1, nach: k * 0.06 })); },
   torkel: () => { rauschen(1800, 300, 0.18, { laut: 0.22 }); klang([620, 150], 0.6, { laut: 0.13, wackel: 13 }); },
   bande: () => { rauschen(420, 130, 0.22, { laut: 0.3, art: 'lowpass' }); klang([190, 80], 0.18, { laut: 0.16 }); },
   runde: () => { for (let i = 0; i < 5; i++) klang(1320, 0.14, { laut: 0.08, nach: i * 0.11 }); },
@@ -56,7 +56,7 @@ function ladeTon(i, c) {
   if (c <= 0) { if (l) { l.g.gain.setTargetAtTime(0, x.currentTime, 0.03); l.s.stop(x.currentTime + 0.25); delete TON.lade[i]; } return; }
   if (!l) { const s = x.createOscillator(), g = x.createGain(); s.type = 'sine'; g.gain.value = 0; s.connect(g); g.connect(TON.haupt); s.start(); l = TON.lade[i] = { s, g }; }
   const zittern = c >= 1 ? 1 + 0.06 * Math.sign(Math.sin(x.currentTime * 70)) : 1;
-  l.s.frequency.setTargetAtTime(TON.stimm * LEITER[i % 8] * (0.75 + Math.min(1, c) * 0.75) * zittern, x.currentTime, 0.02);
+  l.s.frequency.setTargetAtTime(TON.stimm * LEITER[i % LEITER.length] * (0.75 + Math.min(1, c) * 0.75) * zittern, x.currentTime, 0.02);
   l.g.gain.setTargetAtTime(0.018 + 0.045 * Math.min(1, c), x.currentTime, 0.04);
 }
 // Musik: neun fertige Stücke aus musik/lied.py. Jedes läuft als Kreis, die letzte Runde spielt schneller und einen Ton höher

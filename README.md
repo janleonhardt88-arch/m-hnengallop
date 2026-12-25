@@ -1,6 +1,6 @@
-# Mane Gallop · Mähnen-Galopp
+# Critter Gallop · Tier-Galopp
 
-A small horse-racing party game for the whole family. Up to four players share one tablet, one button each.
+A small animal-racing party game for the whole family. Up to four players share one tablet, one button each.
 
 **Play:** https://janleonhardt88-arch.github.io/m-hnengallop/
 
@@ -8,16 +8,16 @@ Or download `Maehnen-Galopp.html` and open it in Chrome. It is one single file: 
 
 ## How to play
 
-1. Tap a plus in a corner of the screen to take a seat. Tap to change your horse, hold when you are ready. Missing players can be replaced by computer horses (easy, normal, hard).
+1. Tap a plus in a corner of the screen to take a seat. Tap to pick one of ten animals (two ponies, cat, puppy, octopus, llama, parrot, bunny, fox, penguin), hold when you are ready. Missing players can be replaced by computer racers (easy, normal, hard).
 2. Give your two carrots to speed, charge or boost. Then guess who will win.
-3. Race: **hold** to charge the mane, **let go** for a boost. The mane charges faster in bends, but a boost works best on a straight. Hold too long and your horse stumbles in a cloud of confetti.
+3. Race: **hold** to charge up, **let go** for a boost. Power charges faster in bends, but a boost works best on a straight. Hold too long and your racer stumbles in a cloud of confetti.
 4. Win coins for your place and for a correct guess. Most coins at the end win the cup.
 
-Seven tracks, eight horses, German and English (button on the first screen). On a laptop, use the mouse or the keys 1 to 4. Add `#spiel` to the address to skip the intro.
+Seven tracks, ten animals, German and English (button on the first screen). On a laptop, use the mouse or the keys 1 to 4. Add `#spiel` to the address to skip the intro.
 
 ## Auf Deutsch
 
-Ein kleines Pferderennen für die ganze Familie. Bis zu vier Leute spielen gemeinsam an einem Tablet, jeder mit einer Taste. **Halten** lädt die Mähne, **Loslassen** gibt Schub. In Kurven lädt sie schneller, auf der Geraden trägt der Schub am weitesten. Wer zu lange hält, torkelt. Spielen: Link oben öffnen, oder `Maehnen-Galopp.html` herunterladen und in Chrome öffnen.
+Ein kleines Tierrennen für die ganze Familie. Bis zu vier Leute spielen gemeinsam an einem Tablet, jeder mit einer Taste. Zehn Tiere stehen zur Wahl (zwei Ponys, Katze, Hund, Oktopus, Lama, Papagei, Hase, Fuchs und Pinguin). **Halten** lädt Kraft, **Loslassen** gibt Schub. In Kurven lädt sie schneller, auf der Geraden trägt der Schub am weitesten. Wer zu lange hält, torkelt in einer Konfettiwolke. Spielen: Link oben öffnen, oder `Maehnen-Galopp.html` herunterladen und in Chrome öffnen.
 
 ## Build
 

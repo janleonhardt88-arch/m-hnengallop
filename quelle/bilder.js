@@ -6,11 +6,11 @@ async function entpacken(id) {
   const t = document.getElementById(id), s = atob(t.textContent.trim()), b = new Uint8Array(s.length); t.remove(); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
   return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
 }
-const KOPF = { roh: null }; // Kopfbilder in drei Größen, siehe grafik/koepfe.cjs
-function kopfBild(i, r) { for (let o = 0; o < KOPF.roh.length;) { const n = 2 * KOPF.roh[o] + 1; if (KOPF.roh[o] === r) return { n, px: KOPF.roh.subarray(o + 1 + i * n * n, o + 1 + (i + 1) * n * n) }; o += 1 + 8 * n * n; } }
+const KOPF = { roh: null }; // Kopfbilder in mehreren Größen, siehe grafik/koepfe.cjs
+function kopfBild(i, r) { for (let o = 0; o < KOPF.roh.length;) { const n = 2 * KOPF.roh[o] + 1; if (KOPF.roh[o] === r) return { n, px: KOPF.roh.subarray(o + 1 + i * n * n, o + 1 + (i + 1) * n * n) }; o += 1 + PFERDE.length * n * n; } }
 async function bilderLaden() {
   const [p, k, ...l] = await Promise.all([entpacken('daten-pferde'), entpacken('daten-koepfe'), ...STRECKEN.map((_, i) => entpacken('daten-landschaft-' + i))]); LAND.roh = l; KOPF.roh = new Int32Array(k);
-  PF.roh = new Uint8Array(p); PF.ab = new Uint32Array(8 * JE); for (let i = 0, o = 0; i < 8 * JE; i++) { PF.ab[i] = o; o += 6 + PF.roh[o] * PF.roh[o + 1]; }
+  PF.roh = new Uint8Array(p); const ges = PFERDE.length * JE; PF.ab = new Uint32Array(ges); for (let i = 0, o = 0; i < ges; i++) { PF.ab[i] = o; o += 6 + PF.roh[o] * PF.roh[o + 1]; }
   landOeffnen(0);
 }
 function landOeffnen(nr) { // eine Landschaft auspacken: Farben, Tiefe für Zäune und Bäume, Glitzerpunkte, Überführung
@@ -31,7 +31,7 @@ const TAFEL = [];
 function tafelnBauen() {
   const m = (a, b, t) => mischwert(a, b, t), W = hex('#ffffff');
   PFERDE.forEach((P, i) => { const n = Int32Array.from(PFERDEFARBEN[i]), L = hex(P.leucht), glut = (r, w, c) => { const t = n.slice(); for (let k = 0; k < 6; k++) t[FL.haar + k] = m(m(n[FL.haar + Math.min(5, k + r)], L, 0.35), W, w); t[FL.kHaar] = m(L, W, w * 0.8); t[FL.iHaar] = m(n[FL.haar + 1], L, 0.5); for (let k = 1; k <= 6; k++) t[k] = m(n[k], L, c); return t; };
-    TAFEL.push([n, glut(1, 0.05, 0.06), glut(2, 0.2, 0.14), glut(2, 0.42, 0.2)]); if (i === 3) TAFEL[3].forEach(t => { t[FL.kHaar] = hex('#6a6484'); }); }); // Wölkchen braucht im Schnee eine dunkle Kante
+    TAFEL.push([n, glut(1, 0.05, 0.06), glut(2, 0.2, 0.14), glut(2, 0.42, 0.2)]); if (P.wolke) TAFEL[i].forEach(t => { t[FL.kHaar] = hex('#464166'); }); }); // helle Wolke braucht im Schnee eine dunkle Kante
 }
 // ---------- Pferd einsetzen ----------
 // nr: Bildnummer, x/y: Bodenpunkt, fuss: Tiefe für Zäune davor (0 = nie verdeckt)
@@ -69,7 +69,7 @@ function menschStempel(z, hoch) {
 }
 const zahlAus = (x, y) => { let q = (x * 374761393 + y * 668265263) | 0; q = Math.imul(q ^ q >>> 13, 1274126177); return ((q ^ q >>> 16) >>> 0) / 4294967296; };
 function zuschauerAufstellen() { // Weltmaß. Oben und im Innenfeld sieht man Gesichter, unten Rücken
-  const L = [], reihe = (x0, y0, x1, y1, n, hinten) => { for (let i = 0; i < n; i++) { const q = n > 1 ? i / (n - 1) : 0, r = (k) => zahlAus(x0 * 7 + i * 13 + k, y0 * 3 + k * 5), wahl = (l, k) => Math.floor(r(k) * l.length); L.push({ x: Math.round((x0 + (x1 - x0) * q + (r(1) - 0.5) * 4) * M), y: Math.round((y0 + (y1 - y0) * q + (r(2) - 0.5) * 3) * MY), art: [hinten ? 1 : 0, wahl(HAUT, 3), wahl(HAARE, 4), wahl(HEMD, 5), wahl(HOSE, 6), r(7) > 0.7 ? 1 : 0].join('-'), t: r(8) * 6.3, fahne: r(9) > 0.66 ? hex(PFERDE[Math.floor(r(10) * 8)].leucht) : 0 }); } };
+  const L = [], reihe = (x0, y0, x1, y1, n, hinten) => { for (let i = 0; i < n; i++) { const q = n > 1 ? i / (n - 1) : 0, r = (k) => zahlAus(x0 * 7 + i * 13 + k, y0 * 3 + k * 5), wahl = (l, k) => Math.floor(r(k) * l.length); L.push({ x: Math.round((x0 + (x1 - x0) * q + (r(1) - 0.5) * 4) * M), y: Math.round((y0 + (y1 - y0) * q + (r(2) - 0.5) * 3) * MY), art: [hinten ? 1 : 0, wahl(HAUT, 3), wahl(HAARE, 4), wahl(HEMD, 5), wahl(HOSE, 6), r(7) > 0.7 ? 1 : 0].join('-'), t: r(8) * 6.3, fahne: r(9) > 0.66 ? hex(PFERDE[Math.floor(r(10) * PFERDE.length)].leucht) : 0 }); } };
   for (const q of ORT.zuschauer) reihe(...q);
   return L.sort((a, b) => a.y - b.y);
 }

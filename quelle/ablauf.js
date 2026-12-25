@@ -13,7 +13,7 @@ for (let i = 0; i < PLAETZE; i++) Z.sitze.push({ i, pferd: -1, bereit: false, un
 const menschen = () => Z.sitze.filter(s => s.pferd >= 0);
 const alleBereit = () => { const m = menschen(); return m.length > 0 && m.every(s => s.bereit); };
 const pferdVon = (s) => Z.rennen && Z.rennen.pferde.find(p => p.sitz === s);
-function freiesPferd(nach) { for (let i = nach + 1; i < 8; i++) if (!Z.sitze.some(s => s.pferd === i)) return i; return -1; }
+function freiesPferd(nach) { for (let i = nach + 1; i < PFERDE.length; i++) if (!Z.sitze.some(s => s.pferd === i)) return i; return -1; }
 
 const RENNEN_JE_POKAL = () => Z.wahl ? 3 : 4, naechsteStrecke = () => Z.wahl ? Z.wahl - 1 : Z.folge[Math.max(0, Z.nr - 1) % 4]; // wahl 0: jedes Rennen woanders
 function streckenZiehen(erste) { // vier Strecken für den nächsten Pokal. Erst wenn alle dran waren, kommt eine wieder
@@ -73,7 +73,7 @@ function lass(s) {
 }
 
 // ---------- Abschnitte ----------
-function wechsel(modus) { Z.modus = modus; Z.t0 = Z.t; for (const s of Z.sitze) { s.bereit = false; s.kennt = false; s.wort = ''; if (s.unten) s.verbraucht = true; } for (let i = 0; i < 8; i++) ladeTon(i, 0); }
+function wechsel(modus) { Z.modus = modus; Z.t0 = Z.t; for (const s of Z.sitze) { s.bereit = false; s.kennt = false; s.wort = ''; if (s.unten) s.verbraucht = true; } for (let i = 0; i < PFERDE.length; i++) ladeTon(i, 0); }
 function zuPlaetzen() { wechsel('plaetze'); Z.nr = 0; setzeStrecke(naechsteStrecke()); Z.funken = []; aufstellen(); }
 // Ein Rennen aus einer Liste [{ pferd, sitz }]: Pferde stehen in dieser Reihenfolge am Start
 function rennenAus(f, runden) {
@@ -83,7 +83,7 @@ function rennenAus(f, runden) {
 }
 // Auf der Startseite: gewählte Pferde stehen am Start. Ohne Mitspieler laufen Computerpferde als Vorschau
 function aufstellen() {
-  const m = menschen(); Z.funken = []; Z.rennen = rennenAus(m.length ? m.map(s => ({ pferd: s.pferd, sitz: s })) : [2, 0, 6, 3].map(pferd => ({ pferd, sitz: null })), 999);
+  const m = menschen(); Z.funken = []; Z.rennen = rennenAus(m.length ? m.map(s => ({ pferd: s.pferd, sitz: s })) : [0, 4, 6, 9].map(pferd => ({ pferd, sitz: null })), 999);
   if (!m.length) { Z.rennen.los = true; Z.rennen.pferde.forEach((p, i) => { p.s = 250 - i * 40; }); }
 }
 function neuerPokal() {
@@ -200,7 +200,7 @@ function laufbild(r, dt, KLANG) { // Beine, Haar, Spur, Staub
     const sx = o.x - o.rx * 19, sy = o.y - o.rz * 16; if (!p.spur.length || Math.hypot(sx - p.spur[0].x, sy - p.spur[0].y) > 4) { p.spur.unshift({ x: sx, y: sy, f: o.f, o: o.oben, nx: -o.rz, ny: o.rx * 0.8, k: Math.min(1, p.schub / 70), n: p.schritte = (p.schritte || 0) + 1 }); if (p.spur.length > 32) p.spur.pop(); }
     blick(p, o, dt); p.huf -= v * dt;
     if (r.los && p.huf < 0) { p.huf = 19; if (tritte++ < 2) KLANG.huf(p.sitz ? 0.05 : 0.025, holz); if (!holz && !weg) staub(o, 26, p.rutscht ? 4 : v > 90 ? 3.6 : 2.2, p.rutscht ? 3 : v > 90 ? 2 : 1, p.rutscht ? 22 : 7); }
-    if (!weg && p.schub > 30 && p.pferd === 3 && zufall() < 0.4) funke(o.x - o.rx * 31, o.y - o.rz * 25, 4 + zufall() * 8, 0, { v: 7, vh: 10, g: 0, t: 0.75, art: 'wolke', gr: 3 + zufall() * 3 * Math.min(1, p.schub / 80) }); // Wölkchen zieht Wolken hinter sich her
+    if (!weg && p.schub > 30 && PFERDE[p.pferd].wolke && zufall() < 0.4) funke(o.x - o.rx * 31, o.y - o.rz * 25, 4 + zufall() * 8, 0, { v: 7, vh: 10, g: 0, t: 0.75, art: 'wolke', gr: 3 + zufall() * 3 * Math.min(1, p.schub / 80) }); // Fluff zieht Wolken hinter sich her
     if (!weg && p.schub > 40 && zufall() < 0.5) funke(o.x - o.rx * 21, o.y - o.rz * 17, 8, zufall() < 0.4 ? WEISS_ : LICHT[p.pferd], { v: 14, vh: 26, t: 0.45, art: 'licht' });
     if (p.sitz) { ladeTon(p.pferd, p.halten && p.laden > 0.02 ? p.laden : 0); if (r.los) lehre(p); }
   }
