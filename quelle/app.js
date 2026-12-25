@@ -10,4 +10,6 @@ function appMalen(mx) {
   const y = APP_Y(), b = APP_B(), l = mx - (b >> 1); balken(l, y - 16, b, 34, 6, FARBE.holzK); balken(l + 2, y - 14, b - 4, 28, 5, FARBE.gold); text(sag('ALS APP INSTALLIEREN'), mx + 12, y, FARBE.dunkel);
   kasten(l + 18, y - 9, 3, 9, FARBE.dunkel); for (let i = 0; i < 6; i++) kasten(l + 14 + i, y - 2 + i, 11 - 2 * i, 1, FARBE.dunkel); kasten(l + 12, y + 6, 15, 2, FARBE.dunkel); // Pfeil nach unten auf eine Linie
 }
-function appFragen() { const f = APP.frage; APP.los = false; APP.frage = null; if (!f) return; if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); f.prompt(); } // muss direkt beim Loslassen des Fingers laufen, sonst lehnt der Browser ab
+function appFragen() { // läuft beim Loslassen des Fingers, sonst lehnt der Browser ab. Erst das Vollbild verlassen, damit die Frage zu sehen ist
+  const f = APP.frage; APP.los = false; APP.frage = null; if (!f) return; const frage = () => Promise.resolve(f.prompt()).catch(() => { }); document.fullscreenElement ? document.exitFullscreen().then(frage, frage) : frage();
+}
