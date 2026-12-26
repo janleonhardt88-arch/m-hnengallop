@@ -1,10 +1,10 @@
 // Wie viel von jedem Pferd bleibt im Gedränge sichtbar, und was lernt man aus den Wörtern? Rechnet echte Rennen im gebauten Spiel durch, stumm.
-// node proben/pulk.cjs [kennung]   schreibt die schlimmsten Bilder nach pruefbilder/pulk-<kennung>-*.png
+// node proben/pulk.cjs [kennung] [datei]   schreibt die schlimmsten Bilder nach pruefbilder/pulk-<kennung>-*.png
 const { chromium } = require('./playwright.cjs'), path = require('path'), fs = require('fs'), url = require('url'), png = require('./png.cjs');
 const kennung = process.argv[2] || 'neu', ziel = path.join(__dirname, '../pruefbilder'); fs.mkdirSync(ziel, { recursive: true });
 (async () => {
   const br = await chromium.launch({ channel: 'chrome', args: ['--mute-audio'] }), s = await br.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 }), fehler = [];
-  s.on('pageerror', e => fehler.push(e.message)); await s.goto(url.pathToFileURL(path.join(__dirname, '../Maehnen-Galopp.html')).href + '#spiel'); await s.waitForFunction(() => typeof ansicht !== 'undefined' && ansicht); await s.waitForTimeout(300);
+  s.on('pageerror', e => fehler.push(e.message)); await s.goto(url.pathToFileURL(path.resolve(process.argv[3] || path.join(__dirname, '../Maehnen-Galopp.html'))).href + '#spiel'); await s.waitForFunction(() => typeof ansicht !== 'undefined' && ansicht); await s.waitForTimeout(300);
   for (const [n, art] of [[4, 'gleich'], [4, 'versetzt'], [3, 'versetzt'], [2, 'gleich'], [2, 'versetzt']]) {
     const e = await s.evaluate(([n, art]) => {
       let z = 12345; const zahl = () => (z = (z * 1103515245 + 12345) % 2147483648) / 2147483648, alt = Math.random; Math.random = zahl;

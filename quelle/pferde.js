@@ -12,7 +12,7 @@ const PFERDE = [
     kontur: '#0e4a47', leucht: '#20e3c2' },
   { id: 'fluff', name: 'Fluff', kurz: 'langer Schub', talent: 'AUSDAUER', werte: [3, 2, 4], eigen: { tau: 1.3, schub: 0.85 }, wolke: true,
     kontur: '#464166', leucht: '#dce6ff' },
-  { id: 'koko', name: 'Koko', kurz: 'platzt später', talent: 'GEDULDIG', werte: [4, 3, 2], eigen: { lunte: 1.4 },
+  { id: 'koko', name: 'Koko', kurz: 'platzt später', talent: 'GEDULDIG', werte: [4, 3, 2], eigen: { lunte: 1.4 }, fliegt: true,
     kontur: '#4f0f12', leucht: '#ff3b3b' },
   { id: 'hoppel', name: 'Hoppel', kurz: 'lädt flink auf', talent: 'FLINK', werte: [3, 3, 3], eigen: { laden: 1.06 },
     kontur: '#0f4527', leucht: '#3fe06a' },

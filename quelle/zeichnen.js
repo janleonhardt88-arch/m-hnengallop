@@ -53,24 +53,30 @@ function ellipse(rx, ry) {
 }
 const RX = 32, RY = 14;
 function boden(x, y, c, a, fuss) { if (x < 0 || y < 0 || x >= BILD.b || y >= BILD.h) return; const p = y * BILD.b + x; if (EBENE[p] <= fuss) BILD.px[p] = a >= 1 ? c : mischwert(BILD.px[p], c, a); } // Licht am Boden verschwindet hinter Zaun und Stroh
+function standflaeche(x, y, rx, ry, c, a, fuss) { for (let j = -ry; j <= ry; j++) { const w = Math.floor(rx * Math.sqrt(1 - j * j / (ry * ry))); for (let i = -w; i <= w; i++) boden(x + i, y + j, c, a, fuss); } } // dunkler Boden unter dem eigenen Tier, davor steht auch helles Fell klar
+function nase(p, o, rx, ry) { // Spitze am Ring: dorthin läuft mein Tier
+  const l = Math.hypot(o.rx, o.rz * SCHRAEG) || 1, u = o.rx / l, v = o.rz * SCHRAEG / l, ab = 1 / Math.hypot(u / rx, v / ry), x = o.x + u * ab, y = o.y + v * ab, fz = Math.round(o.f), c = LICHT[p.pferd], d = TIEF[p.pferd];
+  for (let j = -18; j <= 18; j++) for (let i = -18; i <= 18; i++) { const vor = i * u + j * v, quer = Math.abs(i * v - j * u); if (vor < -4) continue; if (quer * 1.7 <= 13 - vor) boden(Math.round(x) + i, Math.round(y) + j, c, 1, fz + 12); else if (quer * 1.7 <= 17 - vor) boden(Math.round(x) + i, Math.round(y) + j, d, 1, fz + 12); }
+}
 function bodenring(p, o) { // dünner Ring in Sitzfarbe unter dem eigenen Tier
-  if (!p.sitz) return; const x = Math.round(o.x), y = Math.round(o.y), fz = Math.round(o.f), E = ellipse(RX, RY), c = LICHT[p.pferd], d = TIEF[p.pferd], hell = !!PFERDE[p.pferd].wolke;
-  for (let k = 0; k < E.length; k += 3) { boden(x + E[k], y + E[k + 1] + 2, d, hell ? 0.95 : 0.5, fz); if (hell) boden(x + E[k], y + E[k + 1] - 1, d, 0.9, fz); } for (let k = 0; k < E.length; k += 3) { boden(x + E[k], y + E[k + 1], c, 1, fz); boden(x + E[k], y + E[k + 1] + 1, c, 1, fz); }
+  if (!p.sitz) return; const x = Math.round(o.x), y = Math.round(o.y), fz = Math.round(o.f), E = ellipse(RX, RY), c = LICHT[p.pferd], d = TIEF[p.pferd];
+  standflaeche(x, y, RX, RY, d, 0.2, fz); if (ladestand(p) <= 0.06) nase(p, o, RX, RY);
+  for (let k = 0; k < E.length; k += 3) { boden(x + E[k], y + E[k + 1] + 2, d, 0.9, fz); boden(x + E[k], y + E[k + 1] - 1, d, 0.75, fz); } for (let k = 0; k < E.length; k += 3) { boden(x + E[k], y + E[k + 1], c, 1, fz); boden(x + E[k], y + E[k + 1] + 1, c, 1, fz); }
 }
 // Laden: der Lichtring schließt sich um das Pferd. Voll: er brennt wie in T3. Hintere Hälfte hinter dem Pferd, vordere davor
 function ladering(p, o, vorn) {
   const c = ladestand(p); if (c <= 0.06) return; const voll = c >= R.voll, l = Math.min(1, c), x = Math.round(o.x), y = Math.round(o.y), fz = Math.round(o.f), rx = RX + 3 + Math.round(l * 9), ry = RY + 2 + Math.round(l * 4), E = ellipse(rx, ry), f = LICHT[p.pferd], hell = mischwert(f, FARBE.weiss, voll ? (blinkt() ? 0.95 : 0.7) : 0.55), satt = mischwert(f, TIEF[p.pferd], 0.22), t = Z.t;
-  if (!vorn) for (let j = -ry; j <= ry; j++) { const w = Math.floor(rx * Math.sqrt(1 - j * j / (ry * ry))), a = (voll ? 0.2 : 0.06 + 0.1 * l) + Math.abs(j / ry) * 0.1; for (let i = -w; i <= w; i++) boden(x + i, y + j, voll ? hell : f, a, fz); }
+  if (!vorn) { standflaeche(x, y, rx, ry, TIEF[p.pferd], 0.1 + 0.12 * l, fz); if (p.sitz) nase(p, o, rx + 2, ry + 2); }
   for (let k = 0; k < E.length; k += 3) {
     const u = E[k], v = E[k + 1], q = E[k + 2]; if ((v > 0) !== vorn) continue; const an = voll || Math.abs(((q + 0.5) % 1) - 0.5) < l / R.voll * 0.5; // schließt sich von hinten nach vorn
     if (!an) { boden(x + u, y + v, f, 0.45, fz); continue; }
-    boden(x + u, y + v, hell, 1, fz); boden(x + u, y + v + 1, hell, 1, fz); boden(x + u, y + v + 2, f, 1, fz); boden(x + u, y + v - 1, f, 1, fz); boden(x + u, y + v + 3, satt, 0.75, fz); boden(x + u, y + v - 2, satt, 0.45, fz); if (voll) { boden(x + u, y + v + 4, f, 0.35, fz); boden(x + u, y + v + 5, f, 0.18, fz); }
+    boden(x + u, y + v, hell, 1, fz); boden(x + u, y + v + 1, hell, 1, fz); boden(x + u, y + v + 2, f, 1, fz); boden(x + u, y + v - 1, f, 1, fz); boden(x + u, y + v + 3, TIEF[p.pferd], 0.8, fz); boden(x + u, y + v - 2, TIEF[p.pferd], 0.6, fz); if (voll) { boden(x + u, y + v + 4, f, 0.35, fz); boden(x + u, y + v + 5, f, 0.18, fz); }
     const h = (voll ? 17 : 4) * Math.max(0, Math.sin(u * 0.62 + t * 9 + v) * 0.5 + Math.sin(u * 0.27 - t * 13) * 0.55 + 0.12); for (let j = 2; j < h; j++) boden(x + u + Math.round(Math.sin(t * 8 + j * 0.5)), y + v - j, j < h * 0.45 ? hell : j < h * 0.8 ? f : satt, 1 - j / h * 0.5, fz);
   }
 }
 function schein(p, o) { // weiches Licht, vor allen Pferden gemalt, damit es keines überstrahlt
   const l = Math.min(1, ladestand(p)); if (l <= 0.3) return; const r = Math.round(24 + l * 21), x = Math.round(o.x), y = Math.round(o.y) - 16;
-  const c = LICHT[p.pferd], k = 0.4 * l, rr = r * r, { b, h, px } = BILD; for (let j = Math.max(-r, -y); j <= r && y + j < h; j++) { const w = Math.floor(Math.sqrt(rr - j * j)), z = (y + j) * b + x; for (let i = Math.max(-w, -x); i <= w && x + i < b; i++) px[z + i] = mischwert(px[z + i], c, (1 - (i * i + j * j) / rr) * k); }
+  const c = LICHT[p.pferd], k = 0.24 * l, rr = r * r, { b, h, px } = BILD; for (let j = Math.max(-r, -y); j <= r && y + j < h; j++) { const w = Math.floor(Math.sqrt(rr - j * j)), z = (y + j) * b + x; for (let i = Math.max(-w, -x); i <= w && x + i < b; i++) px[z + i] = mischwert(px[z + i], c, (1 - (i * i + j * j) / rr) * k); }
 }
 function bildVon(p) { // welches Bild zeigt das Pferd gerade
   const c = ladestand(p), st = Math.min(1, p.schub / 75), a = p.pferd * JE;
@@ -80,6 +86,7 @@ function bildVon(p) { // welches Bild zeigt das Pferd gerade
   return { nr: a + z * 130 + (p.wi + 6) * 10 + Math.floor(p.phase * 10) % 10, links: p.bx < 0, hoch: 0, T: c >= R.voll ? (blinkt() ? 3 : 2) : c > 0.45 || st > 0.35 ? 1 : 0 };
 }
 function rennpferd(p, o, B) {
+  pferdUmriss(B.nr, B.links, o.x, o.y - B.hoch * HOCH, TIEF[p.pferd], Math.round(o.f));
   pferdEinsetzen(B.nr, B.links, o.x, o.y - B.hoch * HOCH, TAFEL[p.pferd][B.T], Math.round(o.f));
   if (p.torkel > 0) { const [kx, ky] = kopfStelle(B.nr); for (let i = 0; i < 4; i++) { const w = Z.t * 7 + i * 1.57; stern(o.x + (B.links ? -kx : kx) + Math.cos(w) * 15, o.y + ky - 14 - B.hoch + Math.sin(w) * 5, i % 2 ? FARBE.gold : FARBE.weiss); } }
 }
@@ -243,7 +250,7 @@ function szene() {
   const r = Z.rennen, L = r.pferde.map(p => ({ p, o: wo(p), B: bildVon(p) })).sort((a, b) => a.o.f - b.o.f), fest = Z.modus === 'ehrung' || Z.modus === 'pokal';
   for (const z of Z.L.zuschauer) z.jubel = Z.modus === 'rennen' && r.los && L.some(({ o }) => Math.abs(o.x - BILD.ox - z.x) < 80 && Math.abs(o.y - BILD.oy - z.y) < 75) ? 1 : 0;
   const eb = (o) => { EBENE = o.oben ? BILD.oben : BILD.tiefe; };
-  for (const { p, o } of L) { eb(o); bodenring(p, o); } for (const { o, B } of L) { eb(o); pferdSchatten(B.nr, B.links, o.x, o.y, B.hoch, o.f); }
+  for (const { p, o } of L) { eb(o); bodenring(p, o); } for (const { p, o, B } of L) { eb(o); PFERDE[p.pferd].fliegt ? flugSchatten(o.x, o.y, B.hoch, o.f) : pferdSchatten(B.nr, B.links, o.x, o.y, B.hoch, o.f); }
   for (const f of Z.funken) if (f.art === 'staub' || f.art === 'wolke') funkeMalen(f);
   for (const { p, o } of L) if (!verdeckt(o)) schein(p, o); for (const { p } of L) spurMalen(p);
   maleZuschauer(Z.L, Z.t, fest || Z.ende ? 1 : Z.modus === 'rennen' ? 0.35 : 0.12); if (ORT.thema === 'wiese') falterMalen();

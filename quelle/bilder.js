@@ -31,7 +31,7 @@ const TAFEL = [];
 function tafelnBauen() {
   const m = (a, b, t) => mischwert(a, b, t), W = hex('#ffffff');
   PFERDE.forEach((P, i) => { const n = Int32Array.from(PFERDEFARBEN[i]), L = hex(P.leucht), glut = (r, w, c) => { const t = n.slice(); for (let k = 0; k < 6; k++) t[FL.haar + k] = m(m(n[FL.haar + Math.min(5, k + r)], L, 0.35), W, w); t[FL.kHaar] = m(L, W, w * 0.8); t[FL.iHaar] = m(n[FL.haar + 1], L, 0.5); for (let k = 1; k <= 6; k++) t[k] = m(n[k], L, c); return t; };
-    TAFEL.push([n, glut(1, 0.05, 0.06), glut(2, 0.2, 0.14), glut(2, 0.42, 0.2)]); if (P.wolke) TAFEL[i].forEach(t => { t[FL.kHaar] = hex('#464166'); }); }); // helle Wolke braucht im Schnee eine dunkle Kante
+    TAFEL.push([n, glut(1, 0.05, 0.03), glut(2, 0.18, 0.05), glut(2, 0.36, 0.08)]); if (P.wolke) TAFEL[i].forEach(t => { t[FL.kHaar] = hex('#464166'); }); }); // helle Wolke braucht im Schnee eine dunkle Kante
 }
 // ---------- Pferd einsetzen ----------
 // nr: Bildnummer, x/y: Bodenpunkt, fuss: Tiefe für Zäune davor (0 = nie verdeckt)
@@ -44,7 +44,19 @@ function pferdEinsetzen(nr, spiegel, x, y, T, fuss = 0) {
     for (let i = 0; i < w; i++) { const c = R[q + i]; if (!c) continue; const X = spiegel ? links + w - 1 - i : links + i; if (X < 0 || X >= b || (fuss && tiefe[z + X] > fuss)) continue; px[z + X] = T[c]; }
   }
 }
+function pferdUmriss(nr, spiegel, x, y, c, fuss) { // dunkle Kante rings um das Tier, damit es sich von Sand, Zaun und Nachbarn abhebt
+  const R = PF.roh, o = PF.ab[nr], w = R[o], hh = R[o + 1], ox = R[o + 2] - 128, oy = R[o + 3] - 160, { b, h, px } = BILD, tiefe = EBENE || BILD.tiefe; x = Math.round(x); y = Math.round(y);
+  const links = spiegel ? x - ox - w : x + ox, oben = y + oy; let q = o + 6;
+  for (let j = 0; j < hh; j++, q += w) for (let i = 0; i < w; i++) { if (!R[q + i]) continue; const X = spiegel ? links + w - 1 - i : links + i, Y = oben + j;
+    if (i && i < w - 1 && j && j < hh - 1 && R[q + i - 1] && R[q + i + 1] && R[q + i - w] && R[q + i + w]) continue; // nur am Rand
+    for (let k = 0; k < 4; k++) { const u = X + (k === 0 ? -1 : k === 1 ? 1 : 0), v = Y + (k === 2 ? -1 : k === 3 ? 1 : 0); if (u < 0 || v < 0 || u >= b || v >= h) continue; const p = v * b + u; if (tiefe[p] <= fuss) px[p] = c; } }
+}
 const SAND_DUNKEL = hex('#977660');
+function flugSchatten(x, y, hoch, fuss) { // wer fliegt, wirft einen runden Schatten genau unter sich: Der Abstand zum Körper zeigt die Höhe
+  const { b, h, px, dunkel, takt } = BILD, rx = 17, ry = 7; x = Math.round(x); y = Math.round(y) + 1;
+  for (let j = -ry; j <= ry; j++) { const w = Math.floor(rx * Math.sqrt(1 - j * j / (ry * ry + 1))); for (let i = -w; i <= w; i++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= b || Y >= h) continue; const p = Y * b + X; if (dunkel[p] === takt || EBENE[p] > fuss) continue; dunkel[p] = takt; px[p] = mischwert(px[p], SCHATTEN_TIEF, 0.62); } }
+}
+const SCHATTEN_TIEF = hex('#5b4038');
 function pferdSchatten(nr, spiegel, x, y, hoch = 0, fuss = y) { // der Umriss fällt nach rechts unten, wie in T3. Überlappende Schatten werden nicht dunkler
   const R = PF.roh, o = PF.ab[nr], w = R[o], hh = R[o + 1], ox = R[o + 2] - 128, oy = R[o + 3] - 160, { b, h, px, dunkel, takt } = BILD, c = SAND_DUNKEL; x = Math.round(x + hoch * 0.6); y = Math.round(y + hoch * 0.25);
   const links = spiegel ? x - ox - w : x + ox; let q = o + 6;

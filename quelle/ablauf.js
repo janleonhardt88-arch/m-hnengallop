@@ -182,7 +182,7 @@ function blick(p, o, dt) {
 }
 // Gleichauf liegende Pferde rücken im Bild auseinander: zur Seite und das vordere nach vorn. Die Regeln merken davon nichts, die Reihenfolge bleibt
 function entzerren(r, dt) {
-  const P = r.pferde, zur = 1 - Math.min(1, dt * 2.5), T = P.map(p => p.vs * zur), D = P.map(p => p.vd * zur), rand = STRECKE.halb - 4, steil = P.map(p => STRECKE.ort(p.s, 0).rz ** 2);
+  const P = r.pferde, zur = 1 - Math.min(1, dt * 2.5), T = P.map(p => p.vs * zur), D = P.map(p => p.vd * zur), rand = STRECKE.halb - 8, steil = P.map(p => STRECKE.ort(p.s, 0).rz ** 2);
   for (let q = 0; q < 10; q++) for (let a = 0; a < P.length; a++) for (let b = a + 1; b < P.length; b++) {
     const p = P[a], o = P[b], ds = p.s - o.s, dd = p.d - o.d; if (Math.abs(ds) > 70) continue;
     const vq = Math.abs(dd) > 6 ? Math.sign(dd) : Math.sign(p.vd - o.vd) || Math.sign(p.heim - o.heim) || 1, nah = Math.max(0, 1 - Math.abs(ds + T[a] - T[b]) / 46), eng = 13 * Math.min(1, nah * 2) - vq * (dd + D[a] - D[b]);
